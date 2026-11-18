@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper below."
+repository-code: "https://github.com/gopikrishna911/CUDA_3D_PIC_ELECTRON_BEAM"
+title: "CUDA_3D_PIC_ELECTRON_BEAM"
+authors:
+  - family-names: Krishna
+    given-names: Gopi
+    orcid: "https://orcid.org/0009-0001-8511-8272"
+  - family-names: Jain
+    given-names: Puneet
+  - family-names: Dhavale
+    given-names: Asavari
+license: MIT
+preferred-citation:
+  type: article
+  title: "A GPU-based 3D particle-in-cell code for high-current electron beam dynamics"
+  authors:
+    - family-names: Krishna
+      given-names: Gopi
+      orcid: "https://orcid.org/0009-0001-8511-8272"
+    - family-names: Jain
+      given-names: Puneet
+    - family-names: Dhavale
+      given-names: Asavari
+  journal: "Journal of Instrumentation"
+  year: 2026
+  # add volume, issue, start (article number) and doi once the paper is published

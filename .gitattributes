@@ -1,0 +1,4 @@
+*.ipynb linguist-detectable=false
+*.gz binary
+*.Xemit.001 -diff
+*.Zemit.001 -diff

@@ -1,0 +1,33 @@
+# build products
+*.o
+*.exe
+*.exp
+*.lib
+track
+test_pusher
+solenoid_scan
+poisson_bench
+poisson2d
+poisson3d
+test_poisson
+test_image
+
+# run outputs
+results_v2/
+*.Xemit.001
+*.Yemit.001
+*.Zemit.001
+!astra/*.Xemit.001
+!astra/*.Zemit.001
+particles_t*.csv
+bunch_snapshot.csv
+*.log
+*.png
+
+# particle files are large; the benchmark file is kept compressed in astra/
+*.ini
+!astra/*.ini.gz
+
+# python / jupyter
+__pycache__/
+.ipynb_checkpoints/

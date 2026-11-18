@@ -1,0 +1,63 @@
+! ---------------------------------------------------------------------------
+! ASTRA benchmark: 50 keV, 1 A peak electron bunch through a shielded solenoid.
+! The bunch is 60 mm long and starts at z = -201 mm, entirely upstream of the
+! solenoid core, so every particle traverses the full field.
+! Same initial distribution file (bench.ini) as the CUDA PIC code, so any
+! difference in the result comes from the physics models, not from sampling.
+!
+!   run with:   ./Astra bench.in
+!
+! Note: ASTRA's space-charge solver works in free space. The CUDA code applies
+! a grounded conducting boundary at r = 30 mm. With sigma_x <~ 4 mm the image
+! charge contribution scales as (a/R)^2 ~ 2%, so a few-percent difference is
+! expected and is the physically meaningful part of the comparison.
+! ---------------------------------------------------------------------------
+
+&NEWRUN
+  Head = 'GPU-PIC benchmark: 50 keV bunch, shielded solenoid, NI = 6000 A-t'
+  RUN = 1
+  Distribution = 'bench_d10.ini'
+  Xoff = 0.0, Yoff = 0.0
+  TRACK_ALL = T
+  Auto_phase = T
+  H_max = 0.001            ! ns -- matches the 1 ps step used by the CUDA code
+  H_min = 0.0              ! reset internally to H_max/100
+/
+
+&OUTPUT
+  ZSTART = -0.201
+  ZSTOP  =  0.201
+  Zemit  = 402             ! statistics every 1 mm
+  Zphase = 1               ! save the full distribution once, at the exit
+  RefS   = T
+  EmitS  = T               ! -> bench.Xemit.001, bench.Yemit.001, bench.Zemit.001
+  PhaseS = T
+  TrackS = F
+  LandFS = T               ! particle loss / transmission bookkeeping
+  TR_EmitS = T             ! trace-space emittance, for comparison
+  ! DO NOT set Lmagnetized here. Astra's default canonical momenta are correct
+  ! for a beam created outside the solenoid field, and they are what the CUDA
+  ! diagnostic uses. With Lmagnetized = T the eB_z*y/2 term is left in, which
+  ! adds a large spurious emittance wherever the beam sits inside the solenoid
+  ! (eps_n peaks near 93 instead of 44 mm.mrad on this case).
+/
+
+&CHARGE
+  LSPCH  = T               ! space charge ON
+  Lspch3D = T              ! 3D solver: the beam is displaced, not axisymmetric
+  Lmirror = F              ! no cathode in this case, so no mirror charge
+  Nrad     = 20            ! radial rings over the bunch
+  Nlong_in = 100           ! longitudinal slices over the bunch
+  Cell_var = 2.0           ! innermost ring twice the height of the outermost
+  min_grid = 0.0
+  Max_scale = 0.05         ! recompute the field when the scaling exceeds 5%
+  Max_count = 100
+/
+
+&SOLENOID
+  LBField = T
+  File_Bfield(1) = 'solenoid_6000.dat'
+  S_pos(1)  = 0.0          ! map already spans z = -0.210 .. +0.210 m, centred at 0
+  MaxB(1)   = 0.029173     ! T, = 291.7 G peak on axis at NI = 6000 A-turns
+  S_smooth(1) = 0          ! map is already smooth; no extra smoothing
+/
