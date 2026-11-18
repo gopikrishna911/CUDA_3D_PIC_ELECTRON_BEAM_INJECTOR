@@ -53,7 +53,7 @@ make clean && make && ./track
 make clean && make && ./track
 ```
 
-All run parameters are compile-time constants in `constants.h`. `configure.sh`
+All run parameters are compile-time constants in `src/constants.h`. `configure.sh`
 writes every parameter a mode depends on, so switching modes cannot leave a
 stale setting behind. Run `./configure.sh show` to print the current settings.
 
@@ -65,7 +65,7 @@ stale setting behind. Run `./configure.sh show` to print the current settings.
 | `offset <d_mm> <on\|off>` | Displaced beam, space charge on or off |
 | `grid <dx_mm>` | Mesh-spacing study |
 
-Other switches in `constants.h`:
+Other switches in `src/constants.h`:
 
 | Switch | Meaning |
 |---|---|
@@ -131,9 +131,9 @@ analytic model compared with the pipe-radius scan in the paper.
 ## Repository layout
 
 ```
-├── main.cu, distribute.cu, integrator.cu, poisson.cu, fields.cu, particles.cu
-├── simulation.cuh, constants.h, solenoid_table.h
 ├── Makefile, configure.sh
+├── src/         simulation code: main.cu, distribute.cu, integrator.cu, poisson.cu,
+│                fields.cu, particles.cu, simulation.cuh, constants.h, solenoid_table.h
 ├── tests/       standalone validation programs
 ├── bench/       field-solver scaling study
 ├── analysis/    post-processing and comparison with ASTRA

@@ -17,7 +17,7 @@
 #   bash scripts/run_qs.sh 2>&1 | tee qs_run.log
 set -e
 cd "$(dirname "$0")/.."
-grep -q "define LSC_QS" constants.h || { echo "run patch_qs.py first"; exit 1; }
+grep -q "define LSC_QS" src/constants.h || { echo "run patch_qs.py first"; exit 1; }
 
 OUT=results_v2/qs
 mkdir -p "$OUT"
@@ -32,9 +32,9 @@ done
 [ -f "$ASTRA_Z" ] && cp -p "$ASTRA_Z" "$OUT/astra_bench.Zemit.001"
 
 restore() {
-  sed -i "s/#define Z_NEUMANN .*/#define Z_NEUMANN 0/"   constants.h
-  sed -i "s/#define FIXED_SEED .*/#define FIXED_SEED 0/" constants.h
-  sed -i "s/#define LSC_QS .*/#define LSC_QS 1/"         constants.h
+  sed -i "s/#define Z_NEUMANN .*/#define Z_NEUMANN 0/"   src/constants.h
+  sed -i "s/#define FIXED_SEED .*/#define FIXED_SEED 0/" src/constants.h
+  sed -i "s/#define LSC_QS .*/#define LSC_QS 1/"         src/constants.h
   ./configure.sh bench > /dev/null
   for f in $KEEP; do
     if [ -f "$OUT/orig_$f" ]; then cp -p "$OUT/orig_$f" "$f"; fi
@@ -43,12 +43,12 @@ restore() {
 trap restore EXIT
 
 set_flags() {   # $1 LSC_QS, $2 Z_NEUMANN, $3 FIXED_SEED
-  sed -i "s/#define LSC_QS .*/#define LSC_QS $1/"         constants.h
-  sed -i "s/#define Z_NEUMANN .*/#define Z_NEUMANN $2/"   constants.h
-  sed -i "s/#define FIXED_SEED .*/#define FIXED_SEED $3/" constants.h
+  sed -i "s/#define LSC_QS .*/#define LSC_QS $1/"         src/constants.h
+  sed -i "s/#define Z_NEUMANN .*/#define Z_NEUMANN $2/"   src/constants.h
+  sed -i "s/#define FIXED_SEED .*/#define FIXED_SEED $3/" src/constants.h
 }
 build()  { make clean > /dev/null 2>&1; make > "$OUT/build_$1.log" 2>&1; }
-record() { grep -nE "define (LSC_QS|Z_NEUMANN|FIXED_SEED|BENCHMARK_MODE|SPACE_CHARGE)|macro_fac *=|double NI *=|int N_x =|int N_z =" constants.h > "$OUT/$1.settings" || true; }
+record() { grep -nE "define (LSC_QS|Z_NEUMANN|FIXED_SEED|BENCHMARK_MODE|SPACE_CHARGE)|macro_fac *=|double NI *=|int N_x =|int N_z =" src/constants.h > "$OUT/$1.settings" || true; }
 
 run_bench() {   # $1 config arg (bench | grid 0.5), $2 LSC_QS, $3 tag
   echo "=== $3 ===  $(date +%T)"

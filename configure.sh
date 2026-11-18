@@ -1,5 +1,5 @@
 #!/bin/bash
-# Set the complete run configuration in constants.h.
+# Set the complete run configuration in src/constants.h.
 #
 # Every mode writes EVERY parameter it could depend on, so switching between
 # modes cannot leave a stale setting behind. An earlier version only wrote the
@@ -22,23 +22,23 @@ set_grid() {   # $1 = pipe radius mm, $2 = cell size mm
     local NXY NZ
     NXY=$(python3 -c "print(int(round(2*$1/$2))+1)")
     NZ=$(python3 -c "print(int(round(402.0/$2))+1)")
-    sed -i "s/constexpr double R = [0-9.]*;/constexpr double R = 0.0$1;/" constants.h
-    sed -i "s/constexpr int N_x = [0-9]*;/constexpr int N_x = ${NXY};/"   constants.h
-    sed -i "s/constexpr int N_y = [0-9]*;/constexpr int N_y = ${NXY};/"   constants.h
-    sed -i "s/constexpr int N_z = [0-9]*;/constexpr int N_z = ${NZ};/"    constants.h
+    sed -i "s/constexpr double R = [0-9.]*;/constexpr double R = 0.0$1;/" src/constants.h
+    sed -i "s/constexpr int N_x = [0-9]*;/constexpr int N_x = ${NXY};/"   src/constants.h
+    sed -i "s/constexpr int N_y = [0-9]*;/constexpr int N_y = ${NXY};/"   src/constants.h
+    sed -i "s/constexpr int N_z = [0-9]*;/constexpr int N_z = ${NZ};/"    src/constants.h
 }
 
 set_common() { # $1 BENCHMARK_MODE, $2 SPACE_CHARGE, $3 macro_fac, $4 bench file
-    sed -i "s/#define BENCHMARK_MODE .*/#define BENCHMARK_MODE $1/"              constants.h
-    sed -i "s/#define SPACE_CHARGE .*/#define SPACE_CHARGE $2/"                  constants.h
-    sed -i "s/constexpr double macro_fac = .*/constexpr double macro_fac = $3;/" constants.h
-    sed -i "s|#define BENCH_FILE .*|#define BENCH_FILE  \"$4\"|"                 constants.h
-    sed -i "s/constexpr double NI = [0-9.]*;/constexpr double NI = ${NI_VALUE};/" constants.h
+    sed -i "s/#define BENCHMARK_MODE .*/#define BENCHMARK_MODE $1/"              src/constants.h
+    sed -i "s/#define SPACE_CHARGE .*/#define SPACE_CHARGE $2/"                  src/constants.h
+    sed -i "s/constexpr double macro_fac = .*/constexpr double macro_fac = $3;/" src/constants.h
+    sed -i "s|#define BENCH_FILE .*|#define BENCH_FILE  \"$4\"|"                 src/constants.h
+    sed -i "s/constexpr double NI = [0-9.]*;/constexpr double NI = ${NI_VALUE};/" src/constants.h
 }
 
 show() {
-    echo "--- constants.h ---"
-    grep -nE "define BENCHMARK_MODE|define SPACE_CHARGE|BENCH_FILE|macro_fac *=|double NI *=|double R =|int N_x =|int N_z =|USE_SOR|USE_FIELD_TABLE|BEAM_SELF_B|beam_emit *=" constants.h
+    echo "--- src/constants.h ---"
+    grep -nE "define BENCHMARK_MODE|define SPACE_CHARGE|BENCH_FILE|macro_fac *=|double NI *=|double R =|int N_x =|int N_z =|USE_SOR|USE_FIELD_TABLE|BEAM_SELF_B|beam_emit *=" src/constants.h
     echo "-------------------"
 }
 

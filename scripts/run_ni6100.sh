@@ -10,18 +10,18 @@ OUT=results_v2/qs
 KEEP="prod.Xemit.001 prod.Yemit.001 bunch_snapshot.csv particles_t9999_test2.csv exit_analysis.png"
 for f in $KEEP; do [ -f "$f" ] && cp -p "$f" "$OUT/norig_$f"; done
 restore() {
-  sed -i "s/#define FIXED_SEED .*/#define FIXED_SEED 0/" constants.h
+  sed -i "s/#define FIXED_SEED .*/#define FIXED_SEED 0/" src/constants.h
   ./configure.sh bench > /dev/null
   for f in $KEEP; do [ -f "$OUT/norig_$f" ] && cp -p "$OUT/norig_$f" "$f"; done
 }
 trap restore EXIT
 
 ./configure.sh prod 1.0e4 > /dev/null
-sed -i "s/constexpr double NI = [0-9.]*;/constexpr double NI = 6100;/" constants.h
-sed -i "s/#define LSC_QS .*/#define LSC_QS 1/" constants.h
-sed -i "s/#define Z_NEUMANN .*/#define Z_NEUMANN 0/" constants.h
-sed -i "s/#define FIXED_SEED .*/#define FIXED_SEED 20261103/" constants.h
-grep -nE "double NI =|LSC_QS|FIXED_SEED|macro_fac =" constants.h > "$OUT/prod_qs1_NI6100.settings"
+sed -i "s/constexpr double NI = [0-9.]*;/constexpr double NI = 6100;/" src/constants.h
+sed -i "s/#define LSC_QS .*/#define LSC_QS 1/" src/constants.h
+sed -i "s/#define Z_NEUMANN .*/#define Z_NEUMANN 0/" src/constants.h
+sed -i "s/#define FIXED_SEED .*/#define FIXED_SEED 20261103/" src/constants.h
+grep -nE "double NI =|LSC_QS|FIXED_SEED|macro_fac =" src/constants.h > "$OUT/prod_qs1_NI6100.settings"
 make clean > /dev/null 2>&1; make > "$OUT/build_prod_qs1_NI6100.log" 2>&1
 ./track > "$OUT/prod_qs1_NI6100.log" 2>&1
 python3 analysis/analyze_exit.py particles_t9999_test2.csv > "$OUT/prod_qs1_NI6100_exit.txt"

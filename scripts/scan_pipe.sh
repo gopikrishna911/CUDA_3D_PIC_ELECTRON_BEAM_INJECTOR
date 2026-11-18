@@ -61,5 +61,5 @@ done
 echo
 echo "next:  python3 analysis/analyze_scan.py"
 echo
-echo "NOTE: constants.h is left at R = 11 mm. Restore the production geometry"
+echo "NOTE: src/constants.h is left at R = 11 mm. Restore the production geometry"
 echo "      with  ./configure.sh pipe 30  before any other run."

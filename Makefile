@@ -1,52 +1,42 @@
-# Makefile for CUDA Poisson Solver Project
+# Build for the GPU PIC code. Sources in src/, objects in build/, binary ./track.
 
-# Compiler
-NVCC := nvcc
-#GCC := gcc
-
-# Flags
+NVCC      := nvcc
 NVCCFLAGS := -O3 -arch=sm_86 -std=c++17 --prec-div=true --prec-sqrt=true -fmad=false --extended-lambda
-#GCCFLAGS := -O3 -lm -m64
 
-# Executable name
-TARGET := track
+SRC_DIR   := src
+BUILD_DIR := build
+TARGET    := track
 
-# Source files
-CUDA_SRC := main.cu distribute.cu integrator.cu poisson.cu fields.cu particles.cu #field_functions.cu
-#C_SRC := rng.c
+CUDA_SRC  := main.cu distribute.cu integrator.cu poisson.cu fields.cu particles.cu
+CUDA_OBJ  := $(addprefix $(BUILD_DIR)/,$(CUDA_SRC:.cu=.o))
+HEADERS   := $(wildcard $(SRC_DIR)/*.h $(SRC_DIR)/*.cuh)
 
-# Object files
-CUDA_OBJ := $(CUDA_SRC:.cu=.o)
-C_OBJ := $(C_SRC:.c=.o)
-OBJ := $(CUDA_OBJ) $(C_OBJ)
-
-# Default target
 all: $(TARGET)
 
-# Linking
-$(TARGET): $(OBJ)
+$(TARGET): $(CUDA_OBJ)
 	$(NVCC) $(NVCCFLAGS) -o $@ $^
 
-# Compiling each .cu file to .o
-%.o: %.cu
-	$(NVCC) $(NVCCFLAGS) -c $< -o $@
+# every object depends on the headers, so editing constants.h rebuilds everything
+$(BUILD_DIR)/%.o: $(SRC_DIR)/%.cu $(HEADERS) | $(BUILD_DIR)
+	$(NVCC) $(NVCCFLAGS) -I$(SRC_DIR) -c $< -o $@
 
-%.o: %.c
-	$(GCC) $(GCCFLAGS) -c $< -o $@
+$(BUILD_DIR):
+	mkdir -p $@
 
-# Clean rule
 clean:
-	del /Q *.o *.exe *.lib *.exp 2>nul || rm -f *.o *.exe *.exp *.lib $(TARGET)
-#	del /Q *.o *.exe 2>nul || rm -f *.o $(TARGET)
+	rm -rf $(BUILD_DIR) $(TARGET)
+
 # ---- standalone host-side validation tools (no CUDA needed) ----
 tools: test_pusher solenoid_scan
 
 test_pusher: tests/test_pusher.cpp
-	g++ -O2 -std=c++17 -I. $< -o $@
+	g++ -O2 -std=c++17 -I$(SRC_DIR) $< -o $@
 
 solenoid_scan: tests/solenoid_scan.cpp
-	g++ -O2 -std=c++17 -I. $< -o $@
+	g++ -O2 -std=c++17 -I$(SRC_DIR) $< -o $@
 
 # ---- CPU vs GPU scaling study of the field solver ----
 poisson_bench: bench/poisson_bench.cu
 	$(NVCC) -O3 -arch=sm_86 -std=c++17 -Xcompiler -fopenmp $< -o $@
+
+.PHONY: all clean tools

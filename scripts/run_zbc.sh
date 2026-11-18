@@ -13,7 +13,7 @@
 #   bash scripts/run_zbc.sh
 set -e
 cd "$(dirname "$0")/.."
-grep -q "define Z_NEUMANN" constants.h || { echo "run patch_zbc.py first"; exit 1; }
+grep -q "define Z_NEUMANN" src/constants.h || { echo "run patch_zbc.py first"; exit 1; }
 
 OUT=results_v2/zbc_check
 mkdir -p "$OUT"
@@ -28,8 +28,8 @@ done
 # put defaults and the original files back however the script ends,
 # including a failed build part-way through
 restore() {
-  sed -i "s/#define Z_NEUMANN .*/#define Z_NEUMANN 0/"   constants.h
-  sed -i "s/#define FIXED_SEED .*/#define FIXED_SEED 0/" constants.h
+  sed -i "s/#define Z_NEUMANN .*/#define Z_NEUMANN 0/"   src/constants.h
+  sed -i "s/#define FIXED_SEED .*/#define FIXED_SEED 0/" src/constants.h
   ./configure.sh bench > /dev/null
   for f in $KEEP; do
     if [ -f "$OUT/orig_$f" ]; then cp -p "$OUT/orig_$f" "$f"; fi
@@ -37,10 +37,10 @@ restore() {
 }
 trap restore EXIT
 
-setz()    { sed -i "s/#define Z_NEUMANN .*/#define Z_NEUMANN $1/"   constants.h; }
-setseed() { sed -i "s/#define FIXED_SEED .*/#define FIXED_SEED $1/" constants.h; }
+setz()    { sed -i "s/#define Z_NEUMANN .*/#define Z_NEUMANN $1/"   src/constants.h; }
+setseed() { sed -i "s/#define FIXED_SEED .*/#define FIXED_SEED $1/" src/constants.h; }
 build()   { make clean > /dev/null 2>&1; make > "$OUT/build_$1.log" 2>&1; }
-record()  { grep -nE "define (Z_NEUMANN|FIXED_SEED|BENCHMARK_MODE|SPACE_CHARGE)|macro_fac *=|double NI *=|int N_z =" constants.h > "$OUT/$1.settings" || true; }
+record()  { grep -nE "define (Z_NEUMANN|FIXED_SEED|BENCHMARK_MODE|SPACE_CHARGE)|macro_fac *=|double NI *=|int N_z =" src/constants.h > "$OUT/$1.settings" || true; }
 
 run_bench() {   # $1 = Z_NEUMANN value, $2 = tag
   echo "=== $2 ===  $(date +%T)"

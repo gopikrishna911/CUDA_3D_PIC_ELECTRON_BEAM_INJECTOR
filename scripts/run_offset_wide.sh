@@ -12,21 +12,21 @@ KEEP="cuda.Xemit.001 cuda.Yemit.001 cuda.Zemit.001 particles_t9999_test2.csv"
 for f in $KEEP; do [ -f "$f" ] && cp -p "$f" "$OUT/worig_$f"; done
 restore() {
   ./configure.sh bench > /dev/null
-  sed -i "s/#define LSC_QS .*/#define LSC_QS 1/" constants.h
-  sed -i "s/#define Z_NEUMANN .*/#define Z_NEUMANN 0/" constants.h
+  sed -i "s/#define LSC_QS .*/#define LSC_QS 1/" src/constants.h
+  sed -i "s/#define Z_NEUMANN .*/#define Z_NEUMANN 0/" src/constants.h
   for f in $KEEP; do [ -f "$OUT/worig_$f" ] && cp -p "$OUT/worig_$f" "$f"; done
 }
 trap restore EXIT
 
 for D in 4 8 12 16; do
   ./configure.sh offset "$D" on > /dev/null
-  sed -i "s/constexpr double R = [0-9.]*;/constexpr double R = 0.060;/" constants.h
-  sed -i "s/constexpr int N_x = [0-9]*;/constexpr int N_x = 121;/" constants.h
-  sed -i "s/constexpr int N_y = [0-9]*;/constexpr int N_y = 121;/" constants.h
-  sed -i "s/#define LSC_QS .*/#define LSC_QS 1/" constants.h
-  sed -i "s/#define Z_NEUMANN .*/#define Z_NEUMANN 0/" constants.h
+  sed -i "s/constexpr double R = [0-9.]*;/constexpr double R = 0.060;/" src/constants.h
+  sed -i "s/constexpr int N_x = [0-9]*;/constexpr int N_x = 121;/" src/constants.h
+  sed -i "s/constexpr int N_y = [0-9]*;/constexpr int N_y = 121;/" src/constants.h
+  sed -i "s/#define LSC_QS .*/#define LSC_QS 1/" src/constants.h
+  sed -i "s/#define Z_NEUMANN .*/#define Z_NEUMANN 0/" src/constants.h
   T=offset_qs1_R60_d${D}_on
-  grep -nE "double R =|int N_x =|LSC_QS|SPACE_CHARGE|BENCH_FILE" constants.h > "$OUT/$T.settings"
+  grep -nE "double R =|int N_x =|LSC_QS|SPACE_CHARGE|BENCH_FILE" src/constants.h > "$OUT/$T.settings"
   make clean > /dev/null 2>&1; make > "$OUT/build_$T.log" 2>&1
   echo "=== $T  start $(date +%T)"
   ./track > "$OUT/$T.log" 2>&1

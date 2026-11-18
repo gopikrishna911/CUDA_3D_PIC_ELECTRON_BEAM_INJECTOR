@@ -6,7 +6,7 @@
 #   bash scripts/run_rscan.sh 2>&1 | tee rscan_run.log
 set -e
 cd "$(dirname "$0")/.."
-grep -q "Zemit" main.cu || { echo "run patch_zemit.py first"; exit 1; }
+grep -q "Zemit" src/main.cu || { echo "run patch_zemit.py first"; exit 1; }
 OUT=results_v2/qs
 KEEP="cuda.Xemit.001 cuda.Yemit.001 cuda.Zemit.001 particles_t9999_test2.csv"
 for f in $KEEP; do [ -f "$f" ] && cp -p "$f" "$OUT/rorig_$f"; done
@@ -19,9 +19,9 @@ trap restore EXIT
 for R in 45 60; do
   echo "=== R = $R mm  $(date +%T)"
   ./configure.sh pipe $R > /dev/null
-  sed -i "s/#define LSC_QS .*/#define LSC_QS 1/" constants.h
-  sed -i "s/#define Z_NEUMANN .*/#define Z_NEUMANN 0/" constants.h
-  grep -nE "double R =|int N_x =|LSC_QS" constants.h > "$OUT/bench_qs1_R$R.settings"
+  sed -i "s/#define LSC_QS .*/#define LSC_QS 1/" src/constants.h
+  sed -i "s/#define Z_NEUMANN .*/#define Z_NEUMANN 0/" src/constants.h
+  grep -nE "double R =|int N_x =|LSC_QS" src/constants.h > "$OUT/bench_qs1_R$R.settings"
   make clean > /dev/null 2>&1; make > "$OUT/build_qs1_R$R.log" 2>&1
   ./track > "$OUT/bench_qs1_R$R.log" 2>&1
   cp cuda.Zemit.001 "$OUT/bench_qs1_R$R.Zemit.001"

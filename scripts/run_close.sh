@@ -8,24 +8,24 @@
 #   bash scripts/run_close.sh 2>&1 | tee close_run.log
 set -e
 cd "$(dirname "$0")/.."
-grep -q "Zemit" main.cu || { echo "run patch_zemit.py first"; exit 1; }
-grep -q "define LSC_QS" constants.h || { echo "run patch_qs.py first"; exit 1; }
+grep -q "Zemit" src/main.cu || { echo "run patch_zemit.py first"; exit 1; }
+grep -q "define LSC_QS" src/constants.h || { echo "run patch_qs.py first"; exit 1; }
 OUT=results_v2/close
 mkdir -p "$OUT"
 KEEP="cuda.Xemit.001 cuda.Yemit.001 cuda.Zemit.001 particles_t9999_test2.csv"
 for f in $KEEP; do [ -f "$f" ] && cp -p "$f" "$OUT/corig_$f"; done
 restore() {
   ./configure.sh bench > /dev/null
-  sed -i "s/#define LSC_QS .*/#define LSC_QS 1/" constants.h
-  sed -i "s/#define Z_NEUMANN .*/#define Z_NEUMANN 0/" constants.h
+  sed -i "s/#define LSC_QS .*/#define LSC_QS 1/" src/constants.h
+  sed -i "s/#define Z_NEUMANN .*/#define Z_NEUMANN 0/" src/constants.h
   for f in $KEEP; do [ -f "$OUT/corig_$f" ] && cp -p "$OUT/corig_$f" "$f"; done
 }
 trap restore EXIT
 
-run() {   # $1 = tag; constants.h already configured
-  sed -i "s/#define LSC_QS .*/#define LSC_QS 1/" constants.h
-  sed -i "s/#define Z_NEUMANN .*/#define Z_NEUMANN 0/" constants.h
-  grep -nE "double R =|int N_x =|LSC_QS|SPACE_CHARGE|BENCH_FILE" constants.h > "$OUT/$1.settings"
+run() {   # $1 = tag; src/constants.h already configured
+  sed -i "s/#define LSC_QS .*/#define LSC_QS 1/" src/constants.h
+  sed -i "s/#define Z_NEUMANN .*/#define Z_NEUMANN 0/" src/constants.h
+  grep -nE "double R =|int N_x =|LSC_QS|SPACE_CHARGE|BENCH_FILE" src/constants.h > "$OUT/$1.settings"
   make clean > /dev/null 2>&1; make > "$OUT/build_$1.log" 2>&1
   echo "=== $1  start $(date +%T)"
   ./track > "$OUT/$1.log" 2>&1
