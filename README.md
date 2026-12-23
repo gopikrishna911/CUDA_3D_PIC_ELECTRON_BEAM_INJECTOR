@@ -1,5 +1,7 @@
 # CUDA_3D_PIC_ELECTRON_BEAM
 
+[![DOI](https://img.shields.io/badge/DOI-10.1088%2F1748--0221%2F21%2F12%2FT12003-blue)](https://doi.org/10.1088/1748-0221/21/12/T12003)
+
 A GPU-accelerated three-dimensional particle-in-cell (PIC) code for high-current
 electron beam transport, with the grounded cylindrical beam pipe represented
 directly on a Cartesian mesh.
@@ -7,8 +9,8 @@ directly on a Cartesian mesh.
 This is the code described in
 
 > G. Krishna, P. Jain and A. Dhavale, *A GPU-based 3D particle-in-cell code for
-> high-current electron beam dynamics*, Journal of Instrumentation (2026),
-> accepted.
+> high-current electron beam dynamics*, JINST **21** (2026) T12003,
+> [doi:10.1088/1748-0221/21/12/T12003](https://doi.org/10.1088/1748-0221/21/12/T12003).
 
 ## What it does
 
@@ -144,8 +146,23 @@ analytic model compared with the pipe-radius scan in the paper.
 
 ## Citation
 
-If you use this code, please cite the paper above. `CITATION.cff` has the
-details.
+If you use this code, please cite the paper:
+
+```bibtex
+@article{Krishna2026,
+  author  = {Krishna, Gopi and Jain, Puneet and Dhavale, Asavari},
+  title   = {A {GPU}-based {3D} particle-in-cell code for high-current electron beam dynamics},
+  journal = {Journal of Instrumentation},
+  volume  = {21},
+  number  = {12},
+  pages   = {T12003},
+  year    = {2026},
+  doi     = {10.1088/1748-0221/21/12/T12003}
+}
+```
+
+GitHub's "Cite this repository" button reads the same reference from
+`CITATION.cff`.
 
 ## License
 

@@ -24,4 +24,8 @@ preferred-citation:
       given-names: Asavari
   journal: "Journal of Instrumentation"
   year: 2026
-  # add volume, issue, start (article number) and doi once the paper is published
+  month: 12
+  volume: 21
+  issue: 12
+  start: "T12003"
+  doi: "10.1088/1748-0221/21/12/T12003"
