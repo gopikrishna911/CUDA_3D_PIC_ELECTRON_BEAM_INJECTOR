@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this code, please cite the paper below."
-repository-code: "https://github.com/gopikrishna911/CUDA_3D_PIC_ELECTRON_BEAM"
-title: "CUDA_3D_PIC_ELECTRON_BEAM"
+repository-code: "https://github.com/gopikrishna911/CUDA_3D_PIC_ELECTRON_BEAM_INJECTOR"
+title: "CUDA_3D_PIC_ELECTRON_BEAM_INJECTOR"
 authors:
   - family-names: Krishna
     given-names: Gopi
